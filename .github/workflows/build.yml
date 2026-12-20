@@ -1,0 +1,22 @@
+name: Build GamePack
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build exe
+        run: |
+          copy "C:\Program Files\7-Zip\7z.exe" .
+          copy "C:\Program Files\7-Zip\7z.dll" .
+          python -m pip install pyinstaller
+          python -m PyInstaller --onefile --noconsole --name GamePack --add-binary "7z.exe;." --add-binary "7z.dll;." gamepack.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GamePack
+          path: dist/GamePack.exe
